@@ -1,20 +1,39 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>My First Website</title>
-    <link rel="stylesheet" href="style.css">
-</head>
+import requests
+import sys
+import os
+import zipfile
 
-<body>
-    <h1>Welcome to My Website 🚀</h1>
-    <p>This website is hosted using GitHub Pages.</p>
+# backend URL
+BACKEND_URL = "http://127.0.0.1:8000/upload"
 
-    <button onclick="showMessage()">Click Me</button>
+def zip_folder(folder_path):
+    zip_name = "site.zip"
 
-    <script>
-        function showMessage() {
-            alert("Hello bro! Website work");
-        }
-    </script>
-</body>
-</html>
+    with zipfile.ZipFile(zip_name, 'w') as zipf:
+        for root, dirs, files in os.walk(folder_path):
+            for file in files:
+                file_path = os.path.join(root, file)
+                zipf.write(file_path,
+                           os.path.relpath(file_path, folder_path))
+
+    return zip_name
+
+
+def upload_site(folder):
+    zip_file = zip_folder(folder)
+
+    with open(zip_file, "rb") as f:
+        response = requests.post(
+            BACKEND_URL,
+            files={"file": f}
+        )
+
+    print("✅ Server Response:")
+    print(response.json())
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        print("Usage: python upload.py <folder>")
+    else:
+        upload_site(sys.argv[1])
